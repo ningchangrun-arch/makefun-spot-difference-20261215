@@ -1,0 +1,277 @@
+/* Harbor Twins — clean twin-panel layout.
+   The two pictures are the game, so they take almost the whole window:
+   one slim header with a big found/remain counter, one slim footer with
+   the level name and three buttons, nothing else competing for space. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, system-ui, sans-serif;
+  background: linear-gradient(180deg, #173a52, #0f2a3e);
+  color: #fff8ec;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 18px 6px;
+  min-height: 62px;
+}
+
+.brand { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.brand h1 { font-size: 26px; letter-spacing: 0.4px; }
+.brand h1 .twin { color: #ffd94d; }
+.brand .sub { font-size: 13px; color: #b9d6e4; }
+
+.counter {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: #fff8ec;
+  color: #173a52;
+  border-radius: 999px;
+  padding: 4px 30px 6px;
+  box-shadow: 0 3px 0 #c9a86a;
+  white-space: nowrap;
+}
+.counter .remain { color: #c93b3b; }
+.counter.pulse { animation: counterPulse 0.45s ease; }
+@keyframes counterPulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.09); }
+  100% { transform: scale(1); }
+}
+
+.stats { display: flex; gap: 18px; font-size: 19px; font-weight: 700; white-space: nowrap; }
+.stats .label { display: block; font-size: 10px; letter-spacing: 2px; color: #8fb8cc; text-align: center; }
+.stats .penalty { color: #ff8c69; }
+
+main {
+  flex: 1;
+  display: flex;
+  gap: 14px;
+  padding: 4px 14px;
+  min-height: 0;
+  position: relative;
+}
+
+.panel {
+  flex: 1;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 4px solid #fff8ec;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  cursor: crosshair;
+  background: #79c4e6;
+}
+.panel svg { display: block; width: 100%; height: 100%; }
+.panel .tag {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  background: rgba(23, 58, 82, 0.72);
+  color: #fff8ec;
+  padding: 3px 12px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.panel.shake { animation: shake 0.4s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  55% { transform: translateX(6px); }
+  80% { transform: translateX(-3px); }
+}
+
+/* Bright ring on every found difference, mirrored on both panels. */
+.marker {
+  position: absolute;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border: 6px solid #2fe07a;
+  outline: 3px solid #ffffff;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: markerIn 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+  z-index: 3;
+}
+.marker::after {
+  content: "✓";
+  position: absolute;
+  right: -14px;
+  top: -16px;
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 900;
+  color: #ffffff;
+  background: #17a854;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+}
+@keyframes markerIn {
+  from { transform: scale(1.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Hint: a pulsing amber ring that fades away. */
+.hint-ring {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  margin: -55px 0 0 -55px;
+  border: 6px dashed #ffb02e;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  animation: hintPulse 0.55s ease-in-out 3;
+}
+@keyframes hintPulse {
+  0%, 100% { transform: scale(0.82); opacity: 0.55; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+/* Wrong click: a red X where the player guessed. */
+.wrong-x {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  pointer-events: none;
+  z-index: 3;
+  animation: wrongFade 0.7s ease forwards;
+}
+.wrong-x::before, .wrong-x::after {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 2px;
+  width: 7px;
+  height: 40px;
+  border-radius: 4px;
+  background: #e94f4f;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+.wrong-x::before { transform: rotate(45deg); }
+.wrong-x::after { transform: rotate(-45deg); }
+@keyframes wrongFade {
+  0% { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 0; transform: scale(0.9); }
+}
+
+/* Keyboard crosshair, mirrored on both panels. */
+.crosshair {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border: 3px dashed #ffffff;
+  outline: 2px solid rgba(23, 58, 82, 0.8);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 4;
+  display: none;
+}
+.crosshair.on { display: block; }
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 18px 10px;
+  min-height: 52px;
+}
+.level-name { font-size: 18px; font-weight: 700; white-space: nowrap; }
+.level-name .tagline { color: #b9d6e4; font-weight: 400; font-size: 14px; margin-left: 8px; }
+.dots { display: flex; gap: 8px; align-items: center; }
+.dot {
+  width: 15px; height: 15px; border-radius: 50%;
+  border: 2px solid #b9d6e4; background: transparent; cursor: pointer; padding: 0;
+}
+.dot.active { background: #ffd94d; border-color: #ffd94d; }
+.dot.done { background: #2fe07a; border-color: #2fe07a; }
+
+.buttons { display: flex; gap: 10px; }
+button.action {
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  color: #173a52;
+  background: #ffd94d;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 20px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #c9a86a;
+}
+button.action:hover { filter: brightness(1.06); }
+button.action:active { transform: translateY(2px); box-shadow: none; }
+button.action:disabled { opacity: 0.45; cursor: default; transform: none; }
+button.action.ghost { background: #26506e; color: #fff8ec; box-shadow: 0 3px 0 #12293a; }
+button.action .key { opacity: 0.55; font-size: 12px; margin-left: 6px; }
+
+/* Title / win card floating over the twin panels. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 42, 62, 0.38);
+  z-index: 10;
+}
+.overlay[hidden] { display: none; }
+.card {
+  background: #fff8ec;
+  color: #173a52;
+  border-radius: 22px;
+  padding: 30px 44px;
+  text-align: center;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  max-width: 560px;
+}
+.card h2 { font-size: 44px; margin-bottom: 6px; }
+.card h2 .twin { color: #c93b3b; }
+.card p { font-size: 17px; line-height: 1.45; color: #40657e; margin-bottom: 14px; }
+.card .big { font-size: 21px; font-weight: 800; color: #173a52; }
+.card .stars { font-size: 40px; color: #ffb02e; letter-spacing: 8px; margin-bottom: 6px; }
+.card .row { display: flex; gap: 12px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.card button.action { font-size: 19px; padding: 11px 30px; }
+.card .keys { font-size: 13px; color: #7d9db2; margin-top: 14px; }
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(23, 58, 82, 0.92);
+  color: #fff8ec;
+  font-size: 17px;
+  font-weight: 700;
+  padding: 9px 24px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 9;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
